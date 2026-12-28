@@ -1,0 +1,16 @@
+.venv/
+.venv-phone/
+artifacts/
+__pycache__/
+*.pyc
+.reasonix/
+.trae/
+secrets.local.json
+strategies/local-*.json
+platform-tools-latest-windows/
+android-app/.gradle/
+android-app/.kotlin/
+android-app/app/build/
+android-app/local.properties
+*.apk
+image.png

@@ -1,0 +1,83 @@
+{
+  "_help": [
+    "策略模板：把你抓包得到的真实接口按顺序填进 steps。所有 _ 开头的字段只是说明，执行器会忽略。",
+    "运行顺序：先 dry-run 看计划（默认），确认无误后再加 --live --confirm-real-order 实跑。",
+    "程序在响应里发现收银台/支付地址（stop.when 命中，或 Location 含 pay/cashier/alipay）时立刻停止，绝不请求支付接口。",
+    "signer 写成 \"模块名:函数名\"。走 Frida 签名桥时保持 \"signers.bridge:sign\"；它默认连 http://127.0.0.1:8777/sign。",
+    "mtop 请求如果 query/body 里没有 api 字段，在策略顶层加 sign_api、sign_version；appKey 可用 sign_appkey 或环境变量 DAMAI_APPKEY。",
+    "表单请求用 \"form\": {...}（application/x-www-form-urlencoded），JSON 请求用 \"json\": {...}；两者都支持 ${变量}。",
+    "cookie 二选一：环境变量（cookie_env）或本地 JSON 文件（cookie_file + cookie_key），推荐 secrets.local.json，已被 .gitignore 忽略。",
+    "at.base=sale_time 的步骤在开售时刻触发（NTP 校时后），offset_ms 可正可负，例如 -200 表示提前 200ms。",
+    "request_count、每步耗时、响应前 800 字符都会写入 artifacts/api-agent/run-*.jsonl。"
+  ],
+  "name": "示例：详情 -> 下单 -> 停在收银台",
+  "base_url": "https://example-api.invalid",
+  "sale_time": "2026-12-20 12:00:00",
+  "prewarm_seconds": 20,
+  "prewarm": {
+    "enabled": true,
+    "method": "GET",
+    "path": "/api/item/detail"
+  },
+  "headers": {
+    "user-agent": "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36",
+    "content-type": "application/json",
+    "referer": "https://example-api.invalid/"
+  },
+  "session": {
+    "cookie_env": "DAMAI_COOKIE",
+    "cookie_file": "secrets.local.json",
+    "cookie_key": "damai_cookie"
+  },
+  "signer": "signers.bridge:sign",
+  "http2": true,
+  "request_timeout_s": 5,
+  "classify": {
+    "risk": ["验证", "滑块", "captcha"],
+    "auth": ["登录失效", "请先登录", "未登录"],
+    "queue": ["排队", "挤爆", "稍后再试", "busy"],
+    "soldout": ["售罄", "缺货", "无票"]
+  },
+  "steps": [
+    {
+      "id": "detail",
+      "method": "GET",
+      "path": "/api/item/detail",
+      "query": {"itemId": "REPLACE_ME"},
+      "expect_status": 200,
+      "expect_json": {"path": "data.itemId", "exists": true},
+      "save": {"itemId": "data.itemId"}
+    },
+    {
+      "id": "sku",
+      "method": "GET",
+      "path": "/api/item/sku",
+      "query": {"itemId": "${itemId}"},
+      "expect_status": 200,
+      "save": {"skuId": "data.skuList[0].skuId"}
+    },
+    {
+      "id": "create_order",
+      "method": "POST",
+      "path": "/api/order/create",
+      "json": {
+        "itemId": "${itemId}",
+        "skuId": "${skuId}",
+        "quantity": 1
+      },
+      "at": {"base": "sale_time", "offset_ms": 0},
+      "expect_status": [200],
+      "expect_json": {"path": "data.orderId", "exists": true},
+      "retry": {
+        "times": 3,
+        "interval_ms": 120,
+        "on": ["queue", "network", "expect"]
+      },
+      "save": {"orderId": "data.orderId"}
+    }
+  ],
+  "stop": {
+    "when": {"path": "data.payUrl", "exists": true}
+  },
+  "forbidden_paths": ["/pay", "/cashier", "/alipay", "/payment"]
+}

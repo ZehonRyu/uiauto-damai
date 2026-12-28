@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">抢票助手</string>
+    <string name="accessibility_label">抢票助手无障碍服务</string>
+    <string name="accessibility_summary">在大麦抢票流程中自动点击确认与提交按钮</string>
+    <string name="accessibility_desc">本服务仅在抢票会话运行期间检测大麦页面的票档确认、立即提交等控件并自动点击；到达支付宝收银台后立即停止，绝不点击任何支付按钮，也不校验金额。</string>
+</resources>

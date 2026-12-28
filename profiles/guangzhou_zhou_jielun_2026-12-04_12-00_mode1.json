@@ -1,0 +1,41 @@
+{
+  "artist": "周杰伦",
+  "event_keyword": "广州站",
+  "selection_mode": 1,
+  "target_price": 780,
+  "screen_size": [
+    720,
+    1600
+  ],
+  "timeout": 30,
+  "queue_timeout": 180,
+  "artifacts": "artifacts/guangzhou-zhou-jielun-2026-12-04-12-00-mode1",
+  "sale_wait": {
+    "timeout": 1800,
+    "refresh_interval": 0.5,
+    "refresh_settle": 0.25,
+    "refresh_start": [
+      360,
+      250
+    ],
+    "refresh_end": [
+      360,
+      900
+    ],
+    "refresh_duration_ms": 180,
+    "selector": {
+      "resource_id": "cn.damai:id/id_project_count_down_layout",
+      "confirm_count": 2,
+      "poll_interval_s": 0.01,
+      "refresh_interval_s": 10,
+      "refresh_stop_at_s": 2.0,
+      "t_fallback_ms": 150
+    }
+  },
+  "calibrated_points": {
+    "purchase": [
+      455,
+      1453
+    ]
+  }
+}

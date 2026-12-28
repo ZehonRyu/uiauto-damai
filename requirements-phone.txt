@@ -1,0 +1,4 @@
+uiautomator2==3.7.0
+uiautodev==0.14.0
+httpx==0.28.1
+frida==16.7.19
